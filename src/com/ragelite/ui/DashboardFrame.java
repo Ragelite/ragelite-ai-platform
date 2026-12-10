@@ -44,7 +44,7 @@ public class DashboardFrame extends JFrame {
         runJobButton.addActionListener(e -> runTrainingJob());
         bottomPanel.add(runJobButton);
 
-                JButton projectsButton = new JButton("Manage Projects");
+        JButton projectsButton = new JButton("Manage Projects");
         projectsButton.addActionListener(e -> new ProjectsFrame(user).setVisible(true));
         bottomPanel.add(projectsButton);
 
