@@ -6,6 +6,7 @@ import com.ragelite.model.Role;
 import com.ragelite.model.User;
 import com.ragelite.service.CrudOperations;
 import com.ragelite.util.InvalidCredentialsException;
+import com.ragelite.util.PasswordUtil;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -24,7 +25,7 @@ public class UserDAO implements CrudOperations<User> {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail());
-            ps.setString(3, user.getPassword());
+            ps.setString(3, PasswordUtil.hash(user.getPassword()));
             ps.setString(4, user.getRole().toString());
             ps.executeUpdate();
         }
@@ -89,7 +90,7 @@ public class UserDAO implements CrudOperations<User> {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String storedPassword = rs.getString("password");
-                    if (storedPassword.equals(password)) {
+                    if (storedPassword.equals(PasswordUtil.hash(password))) {
                         return buildUser(rs);
                     }
                 }
