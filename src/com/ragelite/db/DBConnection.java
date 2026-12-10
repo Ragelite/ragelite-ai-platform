@@ -8,21 +8,26 @@ import java.sql.Statement;
 public class DBConnection {
 
     private static final String URL = "jdbc:sqlite:ragelite.db";
-    private static Connection connection;
+    private static volatile boolean initialized = false;
 
     private DBConnection() {
         // utility class, no instantiation
     }
 
-    public static synchronized Connection getConnection() throws SQLException {
-        if (connection == null || connection.isClosed()) {
-            connection = DriverManager.getConnection(URL);
-            initializeTables();
+    public static Connection getConnection() throws SQLException {
+        Connection conn = DriverManager.getConnection(URL);
+        if (!initialized) {
+            synchronized (DBConnection.class) {
+                if (!initialized) {
+                    initializeTables(conn);
+                    initialized = true;
+                }
+            }
         }
-        return connection;
+        return conn;
     }
 
-    private static void initializeTables() throws SQLException {
+    private static void initializeTables(Connection connection) throws SQLException {
         String createUsers = "CREATE TABLE IF NOT EXISTS users (" +
                 "user_id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "name TEXT NOT NULL," +
@@ -89,12 +94,6 @@ public class DBConnection {
     }
 
     public static void closeConnection() {
-        try {
-            if (connection != null && !connection.isClosed()) {
-                connection.close();
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        // no-op: connections are now opened and closed per operation (see getConnection())
     }
 }
