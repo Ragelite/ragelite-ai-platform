@@ -31,7 +31,7 @@ public class DashboardFrame extends JFrame {
         JList<String> permissionList = new JList<>(listModel);
         add(new JScrollPane(permissionList), BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new GridLayout(4, 1, 5, 5));
+        JPanel bottomPanel = new JPanel(new GridLayout(5, 1, 5, 5));
 
         progressBar = new JProgressBar(0, 100);
         progressBar.setStringPainted(true);
@@ -43,6 +43,12 @@ public class DashboardFrame extends JFrame {
         runJobButton = new JButton("Run Training Job (Background Thread)");
         runJobButton.addActionListener(e -> runTrainingJob());
         bottomPanel.add(runJobButton);
+
+        JButton projectsButton = new JButton("Manage Projects");
+projectsButton.addActionListener(e -> new ProjectsFrame(user).setVisible(true));
+bottomPanel.add(projectsButton);
+
+JButton logoutButton = new JButton("Logout");
 
         JButton logoutButton = new JButton("Logout");
         logoutButton.addActionListener(e -> {
